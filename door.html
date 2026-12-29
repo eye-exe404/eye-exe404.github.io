@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EYE:EXE</title><meta name="robots" content="noindex">
+<style>
+html,body{margin:0;height:100%;background:#050505;color:#b8b8b8;font:15px/1.5 ui-monospace,"Courier New",monospace}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.eye{width:64px;height:34px;border:2px solid #d4561b;border-radius:50%;position:relative;margin-bottom:28px;opacity:.85}
+.eye:after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#d4561b}
+p.l{margin:0 0 22px;letter-spacing:.18em;font-size:12px;color:#6b6b6b}
+input{background:transparent;border:0;border-bottom:1px solid #333;color:#ddd;font:inherit;font-size:18px;letter-spacing:.3em;text-align:center;padding:8px 4px;width:min(80vw,360px);outline:none;text-transform:uppercase}
+input:focus{border-bottom-color:#d4561b}
+#m{height:20px;margin-top:14px;font-size:12px;color:#555;letter-spacing:.2em}
+pre{white-space:pre-wrap;max-width:640px;color:#cfcfcf;font-size:13px;margin:0}
+</style></head><body><main id="w">
+<div class="eye"></div><p class="l">TX-00</p>
+<form id="f" autocomplete="off"><input id="c" spellcheck="false" aria-label="code" autofocus></form>
+<div id="m"></div>
+</main>
+<script>
+const SALT="8rMc2/VoQpK4JL+rXQ3a0w==",IV="9izGs88+tFsxxi32",CT="dNTfQP7mTgkjfMawRQFQjJcw2rBxumGGUcOv6F/uxRN3RmBnEVh4zWrhLE8Xk5HNd8osO6IyFZ3xW8jRFDzGzQ16YnJn2vWVHVGAKmxuIZyDVQZOMlZ75uzv5Ra/KqKkiofqMVhbnHrDi49eZg4xZW/krkgD7X2Yq+29N2E/eBcuGKyKrKAzLa8je2Erh9qnnK/1E1IbLMEbN1cC8pQoKSFTw5Biq5vN24xoJ1LtdkdG7BVdCHZZ8baLBX/v/sxIPwJ5Uvzalq3EqGKDrsb8b9gZT5QAJoSN0gbN8mgQT+ag//tPg3oUEoeS98GaE5YwTlqh0JqRJFTbTD6tbTRY4lbFDDIe1NuJozRJeUFmW4DlWaWQGpK68GbJ1IwhgBXj6yRHLh6iOQpeWN8Mg/NjbAqk1nCnbz9q22I6CCIiDFXOSjizXDVkKoh7kDXvx9FyNZSbup6uWNa6umCMTFqcMgzRaFUFVR2YXBhH3+GXq9dF5ARUZVVLgF/UPFuRzw86LOD+TKDiu51YrRxsNP4K+UmjL9G00faaUPcQllQ9NC11Cmqs+hCrZPOkX2iVrkeudy8jkIaxK5kwILOK6rpEVS8C92BHkWjdd/uJvOqtXcpigTmH5I5BfCjfM+wiYehnLSrL3C+bzSbBmBC/xD/LKCwLbshgNE9S/9a5jYk5snDT8kg6IWJ5UDGS3Yze8BaBkYtu9mMARy94/M7wQIqUT2x0p1AbDuSEadrqy8yFBDWCtBCn9ynWZyhwhFC8pCO1ok+rvPTRjYq+Lo9U0YaqPHhUYFMtAcahmRdIRLNBxu7RZzwAoQ==",IT=600000;
+const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const m=document.getElementById('m');
+document.getElementById('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const v=document.getElementById('c').value.toUpperCase().replace(/[^A-Z]/g,'');
+  if(!v)return; m.textContent='. . .';
+  try{
+    const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveKey']);
+    const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(SALT),iterations:IT,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u(IV)},k,u(CT));
+    const t=new TextDecoder().decode(pt);
+    const w=document.getElementById('w'); w.innerHTML='<div class="eye"></div>'; const pre=document.createElement('pre'); pre.textContent=t; w.appendChild(pre);
+  }catch(_){ m.textContent='nothing.'; setTimeout(()=>{m.textContent=''},1800); }
+});
+</script></body></html>
